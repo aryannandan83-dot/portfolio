@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aryan Nandan — 3D Portfolio</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a14;
+      --accent: #6c5ce7;
+      --accent2: #00d2ff;
+      --text: #e8e8f0;
+      --muted: #9a9ab0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    /* 3D Canvas background */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+    }
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0; width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 3rem;
+      backdrop-filter: blur(10px);
+      background: rgba(10,10,20,0.4);
+      z-index: 100;
+    }
+    nav .logo { font-weight: 700; font-size: 1.3rem; }
+    nav .logo span { color: var(--accent2); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav a {
+      color: var(--text); text-decoration: none;
+      font-size: 0.95rem; transition: color 0.3s;
+    }
+    nav a:hover { color: var(--accent2); }
+
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    /* Hero */
+    .hero h1 {
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p { font-size: 1.3rem; color: var(--muted); max-width: 600px; }
+    .btn {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 0.9rem 2rem;
+      border-radius: 50px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff; text-decoration: none; font-weight: 600;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(108,92,231,0.4); }
+
+    h2.title {
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+    }
+    h2.title::after {
+      content: '';
+      display: block;
+      width: 60px; height: 4px;
+      background: var(--accent2);
+      margin-top: 0.5rem;
+      border-radius: 2px;
+    }
+    /* About */
+    .about p { color: var(--muted); font-size: 1.1rem; line-height: 1.8; max-width: 700px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem; }
+    .skill {
+      padding: 0.5rem 1.2rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50px;
+      font-size: 0.9rem;
+    }
+    /* Projects */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 1.8rem;
+      transition: transform 0.4s, border-color 0.4s;
+    }
+    .card:hover { transform: translateY(-8px); border-color: var(--accent2); }
+    .card .tag { color: var(--accent2); font-size: 0.85rem; }
+    .card h3 { margin: 0.5rem 0; font-size: 1.4rem; }
+    .card p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+    /* Contact */
+    .contact { text-align: center; align-items: center; }
+    .socials { display: flex; gap: 1.5rem; margin-top: 2rem; }
+    .socials a {
+      color: var(--text); text-decoration: none;
+      padding: 0.8rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+    .socials a:hover { background: var(--accent); border-color: var(--accent); }
+    footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; }
+    @media (max-width: 600px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { gap: 1rem; font-size: 0.85rem; }
+      section { padding: 5rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <nav>
+    <div class="logo">Aryan<span>Nandan</span></div>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero" id="home">
+    <h1>Hi, I'm <span class="grad">Aryan Nandan</span><br/>Creative Developer</h1>
+    <p>I build immersive web experiences blending design, code, and 3D interactivity.</p>
+    <a href="#projects" class="btn">View My Work</a>
+  </section>
+
+  <section class="about" id="about">
+    <h2 class="title">About Me</h2>
+    <p>I'm a front-end developer passionate about creating beautiful, performant
+    digital experiences. With a background in design and a love for interactive 3D,
+    I bring ideas to life on the web using modern tools and creative coding.</p>
+    <div class="skills">
+      <span class="skill">JavaScript</span>
+      <span class="skill">React</span>
+      <span class="skill">Three.js</span>
+      <span class="skill">WebGL</span>
+      <span class="skill">Node.js</span>
+      <span class="skill">CSS / Animation</span>
+    </div>
+  </section>
+
+  <section class="projects" id="projects">
+    <h2 class="title">Projects</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">WebGL · Three.js</span>
+        <h3>Solar System Explorer</h3>
+        <p>An interactive 3D solar system with real orbital data and smooth camera controls.</p>
+      </div>
+      <div class="card">
+        <span class="tag">React · API</span>
+        <h3>Weather Dashboard</h3>
+        <p>A clean, responsive weather app with animated forecasts and location search.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Node · MongoDB</span>
+        <h3>TaskFlow</h3>
+        <p>A full-stack productivity app with real-time collaboration and drag-and-drop boards.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2 class="title">Get In Touch</h2>
+    <p style="color: var(--muted); max-width: 500px;">
+      I'm always open to new projects and collaborations. Let's create something amazing together!</p>
+    <div class="socials">
+      <a href="mailto:hello@john.dev">Email</a>
+      <a href="https://github.com" target="_blank">GitHub</a>
+      <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+    </div>
+  </section>
+
+  <footer>© 2024 Aryan Nandan — Built with Three.js & ❤️</footer>
+
+  <!-- Three.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // === 3D Animated Background ===
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({
+      canvas: document.querySelector('#bg-canvas'),
+      antialias: true, alpha: true
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.position.z = 30;
+
+    // Floating particle field
+    const particlesGeo = new THREE.BufferGeometry();
+    const count = 1500;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 100;
+    }
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.15, color: 0x6c5ce7, transparent: true, opacity: 0.8
+    });
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
+
+    // Central glowing torus knot
+    const knotGeo = new THREE.TorusKnotGeometry(6, 1.6, 150, 20);
+    const knotMat = new THREE.MeshStandardMaterial({
+      color: 0x00d2ff, wireframe: true, emissive: 0x6c5ce7, emissiveIntensity: 0.4
+    });
+    const knot = new THREE.Mesh(knotGeo, knotMat);
+    scene.add(knot);
+
+    // Lighting
+    const light = new THREE.PointLight(0xffffff, 1.2);
+    light.position.set(20, 20, 20);
+    scene.add(light);
+    scene.add(new THREE.AmbientLight(0x404060));
+
+    // Mouse parallax
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5);
+      mouseY = (e.clientY / window.innerHeight - 0.5);
+    });
+
+    // Scroll-driven rotation
+    let scrollY = 0;
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      knot.rotation.x += 0.003;
+      knot.rotation.y += 0.004;
+      knot.rotation.z = scrollY * 0.001;
+      particles.rotation.y += 0.0005;
+      camera.position.x += (mouseX * 6 - camera.position.x) * 0.05;
+      camera.position.y += (-mouseY * 6 - camera.position.y) * 0.05;
+      camera.lookAt(scene.position);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
